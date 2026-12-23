@@ -1,19 +1,36 @@
 import { env } from 'cloudflare:workers';
 import { Client } from 'pg';
 
+// Supabase signs its database certificate with a private CA. Workers can only
+// trust public CAs on a direct socket, so production connects through Hyperdrive,
+// which is configured with the Supabase CA. TABBY_DATABASE_URL covers local use.
+function connectionString() {
+  const url = env.HYPERDRIVE?.connectionString ?? env.TABBY_DATABASE_URL;
+  if (!url) throw new Error('Missing Tabby database configuration');
+  return url;
+}
+
+// Errors can carry connection details or row values. Log only a category.
+function failureKind(error: unknown) {
+  if (!(error instanceof Error)) return 'unknown';
+  if ('code' in error && error.code) return String(error.code);
+  if (/certificate|TLS/i.test(error.message)) return 'tls';
+  if (/timeout/i.test(error.message)) return 'timeout';
+  if (/connect|terminated|closed|network/i.test(error.message)) return 'connection';
+  return 'unknown';
+}
+
 async function withClient<T>(run: (client: Client) => Promise<T>) {
-  if (!env.TABBY_DATABASE_URL) throw new Error('Missing Tabby database configuration');
   const client = new Client({
-    connectionString: env.TABBY_DATABASE_URL,
+    connectionString: connectionString(),
     connectionTimeoutMillis: 5000,
-    statement_timeout: 8000,
+    query_timeout: 8000,
   });
   try {
     await client.connect();
     return await run(client);
   } catch (error) {
-    const code = error instanceof Error && "code" in error ? String(error.code) : "unknown";
-    console.error("Tabby database request failed", code);
+    console.error('Tabby database request failed', failureKind(error));
     throw error;
   } finally {
     await client.end().catch(() => {});

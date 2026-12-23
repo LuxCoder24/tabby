@@ -14,11 +14,22 @@ Set these Cloudflare Worker variables and secrets before deployment.
 | --- | --- |
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key for Auth |
-| `TABBY_DATABASE_URL` | TLS PostgreSQL connection string, preferably scoped to Tabby's six tables |
+| `HYPERDRIVE` | Hyperdrive binding that holds the `tabby_app` database login |
+| `TABBY_DATABASE_URL` | PostgreSQL connection string for local development, used only without `HYPERDRIVE` |
 | `TABBY_ORIGIN` | Canonical deployment origin used to create invites and auth return URLs |
 | `TABBY_LEGACY_NATHAN` | Verified email for the first existing ledger owner |
 | `TABBY_LEGACY_JOSH` | Verified email for the second existing ledger owner |
 | `TABBY_SIGN_IN_PROVIDER` | Optional Supabase OAuth provider, `google` or `github` |
+
+### Database connection
+
+Supabase signs its database certificate with its own private CA, which a Worker's direct TLS socket rejects. Production therefore connects through a Hyperdrive configuration:
+
+- Origin: `db.<project-ref>.supabase.co`, port `5432`, database `postgres`, user `tabby_app`.
+- SSL mode `verify-full` with the [Supabase CA certificate](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt).
+- Query caching disabled. Otherwise balances can stay stale for a minute after a change.
+
+Bind it as `HYPERDRIVE` in `wrangler.jsonc`. The configuration ID is not a secret; the password stays in Hyperdrive.
 
 Set the Supabase Auth Site URL to `TABBY_ORIGIN` and allow the `/auth/callback` URL. For public email registration, enable email verification and configure a custom SMTP provider. The default Supabase SMTP service only sends to project team members. Configure any optional OAuth provider in Supabase before enabling its button.
 
