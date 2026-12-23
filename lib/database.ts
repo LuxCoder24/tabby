@@ -8,11 +8,15 @@ async function withClient<T>(run: (client: Client) => Promise<T>) {
     connectionTimeoutMillis: 5000,
     statement_timeout: 8000,
   });
-  await client.connect();
   try {
+    await client.connect();
     return await run(client);
+  } catch (error) {
+    const code = error instanceof Error && "code" in error ? String(error.code) : "unknown";
+    console.error("Tabby database request failed", code);
+    throw error;
   } finally {
-    await client.end();
+    await client.end().catch(() => {});
   }
 }
 
