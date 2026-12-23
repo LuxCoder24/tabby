@@ -1,5 +1,6 @@
 declare namespace Cloudflare {
   interface Env {
+    HYPERDRIVE?: Hyperdrive;
     TABBY_DATABASE_URL?: string;
     TABBY_ORIGIN?: string;
     TABBY_SIGN_IN_PROVIDER?: string;
