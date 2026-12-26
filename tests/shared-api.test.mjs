@@ -92,6 +92,14 @@ r=await shared.GET();const receiptEntry=(await r.json()).transactions.find(t=>t.
 globalThis.testUser=user(sam);r=await receiptRoute.GET(req({}),{params:Promise.resolve({id:receiptEntry.id})});assert.equal(r.status,200);assert.equal(await r.text(),'test receipt');
 globalThis.testUser=user(alex);r=await receiptRoute.GET(req({}),{params:Promise.resolve({id:receiptEntry.id})});assert.equal(r.status,404);
 globalThis.testUser=user(n);r=await remove.DELETE(req({}),{params:Promise.resolve({id:receiptEntry.id})});assert.equal(r.status,200);assert.equal(files.size,0);
-console.log('Receipt upload, access and deletion checks passed.');
+// Editing keeps the receipt unless the creator asks to remove it.
+const withReceipt=new FormData();withReceipt.set('data',JSON.stringify({kind:'expense',description:'Removable',cents:100,payer:n,participants:[n,sam],date:'2026-12-20'}));withReceipt.set('receipt',new File(['x'],'x.png',{type:'image/png'}));
+r=await shared.POST(new Request('https://example.test/',{method:'POST',body:withReceipt}));assert.equal(r.status,201);
+const find=async()=>(await (await shared.GET()).json()).transactions.find(t=>t.description==='Removable');
+const removable=await find();const edit={kind:'expense',description:'Removable',cents:100,payer:n,participants:[n,sam],date:'2026-12-20'};const at={params:Promise.resolve({id:removable.id})};
+r=await patch(req(edit),at);assert.equal(r.status,200);assert.equal((await find()).receipt_name,'x.png');assert.equal(files.size,1);
+globalThis.testUser=user(sam);r=await patch(req({...edit,removeReceipt:true}),at);assert.equal(r.status,403);assert.equal(files.size,1);
+globalThis.testUser=user(n);r=await patch(req({...edit,removeReceipt:true}),at);assert.equal(r.status,200);assert.equal((await find()).receipt_name,null);assert.equal(files.size,0);
+console.log('Receipt upload, access, removal and deletion checks passed.');
 
 await sql.close();
