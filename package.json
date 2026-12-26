@@ -10,7 +10,7 @@
     "build": "vinext build",
     "start": "vinext start",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "test": "node tests/shared-math.test.mjs && node tests/shared-api.test.mjs",
+    "test": "node tests/shared-math.test.mjs && node tests/shared-api.test.mjs && node tests/receipts.test.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

@@ -8,7 +8,9 @@ export function fileBucket() {
   return {
     async put(key: string, stream: ReadableStream, opts: { httpMetadata: { contentType: string } }) {
       const bucket = await receiptBucket();
-      const result = await bucket.upload(key, await new Response(stream).blob(), {
+      // Send raw bytes: for a Blob the client ignores contentType and uses the
+      // Blob's own type, which is empty here, so the bucket rejects the file.
+      const result = await bucket.upload(key, await new Response(stream).arrayBuffer(), {
         contentType: opts.httpMetadata.contentType,
         upsert: false,
       });
