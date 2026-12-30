@@ -187,6 +187,13 @@ body { background: var(--tb-bg) !important; color: var(--tb-ink) !important; }
 .tb-receipt-remove { display: grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; }
 .tb-receipt-note button { padding: 8px 4px; border: 0; background: none; color: var(--tb-link); font-weight: 700; }
 
+/* Friend codes */
+.tb .tb-codeinput, .tb-auth .tb-codeinput { font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.tb-mycode { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: var(--tb-soft); text-align: center; }
+.tb-mycode output { font: 700 38px/1.1 var(--tb-title); letter-spacing: 2px; user-select: all; }
+.tb .tb-mycode .tb-secondary { background: #fff; }
+.tb-invite .tb-added { display: flex; align-items: center; gap: 8px; color: var(--tb-ink); font-weight: 600; }
+
 /* Sign in and invites */
 .tb-auth { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: var(--tb-orange); }
 .tb-authcard { position: relative; flex: none; width: min(100%, 440px); margin-top: 250px; padding: 32px 24px calc(28px + env(safe-area-inset-bottom)); border-radius: 32px 32px 0 0; background: #fff; }

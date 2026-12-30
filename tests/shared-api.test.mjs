@@ -121,4 +121,20 @@ await assert.rejects(sql.query('DELETE FROM ot_users'),/permission denied/);
 await sql.exec('RESET ROLE');
 console.log('Tabby colors, their visibility and column permissions passed.');
 
+// A code connects two people who already have accounts, once.
+globalThis.testUser=user(alex);r=await invite.POST(req({}));const made=await r.json();assert.match(made.token,/^[2-9A-HJ-NP-Z]{8}$/);assert.equal(new URL(made.url).searchParams.get('invite'),made.token);
+r=await join.POST(req({token:made.token,name:'Alex'}));assert.equal(r.status,400);assert.match((await r.json()).error,/your own code/);
+const typed=` ${made.token.slice(0,4).toLowerCase()}-${made.token.slice(4).toLowerCase()} `;
+globalThis.testUser=user(sam);r=await join.POST(req({token:typed,name:'Renamed'}));assert.equal(r.status,200);assert.equal((await r.json()).friend,'Alex');
+assert.equal((await sql.query('SELECT name FROM ot_users WHERE email=$1',[sam])).rows[0].name,'Sam');
+assert.equal((await sql.query('SELECT 1 FROM ot_friends WHERE a=$1 AND b=$2',[alex,sam])).rows.length,1);
+globalThis.testUser=user(outsider);r=await join.POST(req({token:made.token,name:'Outsider'}));assert.equal(r.status,400);
+// An expired code fails, and links from before codes still work.
+await sql.query('INSERT INTO ot_invites (token,owner,created_at) VALUES ($1,$2,$3)',['ABCD2345',n,Date.now()-8*86400000]);
+r=await join.POST(req({token:'ABCD-2345',name:'Outsider'}));assert.equal(r.status,400);
+const oldLink=crypto.randomUUID()+crypto.randomUUID();
+await sql.query('INSERT INTO ot_invites (token,owner,created_at) VALUES ($1,$2,$3)',[oldLink,n,Date.now()]);
+r=await join.POST(req({token:oldLink,name:'Outsider'}));assert.equal(r.status,200);
+console.log('Friend code checks passed.');
+
 await sql.close();
