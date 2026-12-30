@@ -12,7 +12,7 @@ await sql.exec(`
     id text primary key, name text, public boolean, file_size_limit int, allowed_mime_types text[]
   );
 `);
-for (const name of ['20261223000100_tabby', '20261223212756_tabby_worker_scoped_database_permissions', '20261230190000_tabby_coat_colors']) {
+for (const name of ['20261223000100_tabby', '20261223212756_tabby_worker_scoped_database_permissions', '20261230185433_tabby_coat_colors']) {
  await sql.exec(await readFile(`supabase/migrations/${name}.sql`, 'utf8'));
 }
 class Statement {
