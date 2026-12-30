@@ -9,7 +9,7 @@ export default function Privacy() {
     <ul>
       <li><b>Your account:</b> your email address, your name and your cat’s colors. If you choose a password, our sign-in service stores it in scrambled form. If you sign in with GitHub, we also get your basic GitHub profile, such as your username and picture.</li>
       <li><b>Your tabs:</b> expenses, payments, amounts, dates, notes, receipts, and who was involved.</li>
-      <li><b>Your circle:</b> who you’re friends with and the invite links you create.</li>
+      <li><b>Your circle:</b> who you’re friends with and the invite codes and links you create.</li>
       <li><b>Technical records:</b> sign-in details such as your IP address and browser, and logs that help us fix problems.</li>
     </ul>
     <h2>Who can see it</h2>

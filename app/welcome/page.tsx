@@ -28,7 +28,7 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
       </li>)}</ul>
       <p className="tb-friendly">Tabby is just between friends, like a message. It isn’t a legal record, and it doesn’t move money.</p>
       <a className="tb-primary" href={login}>Sign in or sign up</a>
-      {!invited && <p className="tb-invite-only">New here? You’ll need an invite link from a friend.</p>}
+      {!invited && <p className="tb-invite-only">New here? You’ll need a code or link from a friend.</p>}
       <p className="tb-fineprint links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></p>
     </div>
   </main>;

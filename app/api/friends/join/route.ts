@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getTabbyUser } from '../../../auth';
 import { db, emailOf } from '../../../../lib/shared';
+import { readInviteCode } from '../../../../lib/invite-code';
 export async function POST(request:Request) {
  const user = await getTabbyUser();
  if (!user) return NextResponse.json({error:'Sign in first.'},{status:401});
- const data = await request.json() as {token?:string;name?:string};
- const token = typeof data.token === 'string' ? data.token : '';
+ const data = await request.json().catch(() => ({})) as {token?:string;name?:string};
+ const token = typeof data.token === 'string' ? readInviteCode(data.token) : '';
  const name = typeof data.name === 'string' ? data.name.trim().replace(/\s+/g,' ').slice(0,50) : '';
  if (!name) return NextResponse.json({error:'Enter your name.'},{status:400});
  const email = emailOf(user);
@@ -23,8 +24,11 @@ export async function POST(request:Request) {
      SELECT least(owner,?),greatest(owner,?) FROM claimed ON CONFLICT DO NOTHING
      RETURNING a
    )
-   SELECT owner FROM claimed
- `).bind(email,token,Date.now()-7*86400000,email,email,name,email,email).first();
- if (!used) return NextResponse.json({error:'This invite is invalid or has expired.'},{status:400});
- return NextResponse.json({ok:true});
+   SELECT owner, (SELECT name FROM ot_users WHERE ot_users.email=claimed.owner) AS friend FROM claimed
+ `).bind(email,token,Date.now()-7*86400000,email,email,name,email,email).first<{friend:string|null}>();
+ if (!used) {
+   const own = await db().prepare('SELECT token FROM ot_invites WHERE token=? AND owner=?').bind(token,email).first();
+   return NextResponse.json({error:own ? 'That’s your own code. Send it to a friend instead.' : 'That code isn’t right, or it was already used or has expired. Ask your friend for a new one.'},{status:400});
+ }
+ return NextResponse.json({ok:true,friend:used.friend});
 }
