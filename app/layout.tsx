@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Fraunces } from 'next/font/google';
+import { DM_Sans, Gabarito } from 'next/font/google';
 import './globals.css';
 
 const dmSans = DM_Sans({ variable: '--font-sans', subsets: ['latin'] });
-const fraunces = Fraunces({ variable: '--font-display', subsets: ['latin'] });
+const gabarito = Gabarito({ variable: '--font-display', subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'Tabby',
+  icons: { icon: '/favicon.svg' },
   description: 'Split expenses and settle up with friends.',
   openGraph: {
     title: 'Tabby',
@@ -23,5 +24,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body className={`${dmSans.variable} ${fraunces.variable}`}>{children}</body></html>;
+  return <html lang="en"><body className={`${dmSans.variable} ${gabarito.variable}`}>{children}</body></html>;
 }

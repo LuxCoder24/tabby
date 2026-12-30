@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { safeReturnPath } from '../auth';
+import { TabbyPeek, brandCoat } from '../../components/tabby-cat';
 import '../../components/tabby.css';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{n
   const next = safeReturnPath(params.next ?? '/');
   return <main className="tb-auth">
     <div className="tb-authcard">
-      <div className="tb-logo"><span>t.</span> tabby</div>
+      <TabbyPeek className="tb-auth-cat" coat={brandCoat} mood="content"/>
+      <div className="tb-logo">tabby</div>
       <h1>Sign in to Tabby</h1>
       <p>Use the email you previously used for Tabby to see your existing expenses.</p>
       {params.status && messages[params.status] && <p role="status">{messages[params.status]}</p>}
@@ -24,11 +26,11 @@ export default async function Login({ searchParams }: { searchParams: Promise<{n
         <label>Email<input name="email" type="email" required autoComplete="email"/></label>
         <label>Password<input name="password" type="password" required autoComplete="current-password"/></label>
         <button className="tb-primary" name="action" value="sign-in">Sign in</button>
-        <button className="tb-primary" name="action" value="sign-up">Create account</button>
+        <button className="tb-secondary" name="action" value="sign-up">Create account</button>
       </form>
       {env.TABBY_SIGN_IN_PROVIDER === 'github' || env.TABBY_SIGN_IN_PROVIDER === 'google' ? <form method="post" action="/auth/login">
         <input type="hidden" name="next" value={next}/>
-        <button className="tb-primary" name="action" value="oauth">Continue with {env.TABBY_SIGN_IN_PROVIDER === 'github' ? 'GitHub' : 'Google'}</button>
+        <button className="tb-secondary" name="action" value="oauth">Continue with {env.TABBY_SIGN_IN_PROVIDER === 'github' ? 'GitHub' : 'Google'}</button>
       </form> : null}
     </div>
   </main>;
