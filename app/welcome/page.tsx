@@ -1,0 +1,35 @@
+import type { Metadata } from 'next';
+import { safeReturnPath } from '../auth';
+import Icon from '../../components/icon';
+import { TabbyPeek, brandCoat } from '../../components/tabby-cat';
+import '../../components/tabby.css';
+
+export const metadata: Metadata = { title: 'Welcome to Tabby' };
+
+const points = [
+  { icon: 'receipt', title: 'Add what you paid', text: 'Dinner, rides, tickets. Split it equally or your own way.' },
+  { icon: 'friends', title: 'See who owes who', text: 'Your cat is happy when you’re owed and sad when you owe.' },
+  { icon: 'swap', title: 'Settle up', text: 'Pay each other however you like, then record it here.' },
+] as const;
+
+export default async function Welcome({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const next = safeReturnPath((await searchParams).next ?? '/');
+  const invited = next.includes('invite=');
+  const login = '/login?next=' + encodeURIComponent(next);
+  return <main className="tb-auth">
+    <div className="tb-authcard">
+      <TabbyPeek className="tb-auth-cat" coat={brandCoat} mood="happy" />
+      <div className="tb-logo">tabby</div>
+      <h1>{invited ? 'A friend invited you!' : 'Split costs, stay friends.'}</h1>
+      <p>{invited ? 'Sign in or create an account to join them.' : 'Keep track of shared expenses together.'}</p>
+      <ul className="tb-points">{points.map(point => <li key={point.title}>
+        <span className="tb-txicon"><Icon name={point.icon} /></span>
+        <span><strong>{point.title}</strong><small>{point.text}</small></span>
+      </li>)}</ul>
+      <p className="tb-friendly">Tabby is just between friends, like a message. It isn’t a legal record, and it doesn’t move money.</p>
+      <a className="tb-primary" href={login}>Sign in or sign up</a>
+      {!invited && <p className="tb-invite-only">New here? You’ll need an invite link from a friend.</p>}
+      <p className="tb-fineprint links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></p>
+    </div>
+  </main>;
+}
