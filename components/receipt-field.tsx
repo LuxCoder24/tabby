@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import Icon from './icon';
 
 const types = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 const maxBytes = 8 * 1024 * 1024;
@@ -38,7 +39,7 @@ export default function ReceiptField({ file, saved, removed, onPick, onClear, on
         onPick(picked);
       }}
     />
-    {label}
+    {className === 'tb-receipt-add' && <Icon name="plus" size={20} />}{label}
   </label>;
 
   const current = file
@@ -50,7 +51,7 @@ export default function ReceiptField({ file, saved, removed, onPick, onClear, on
     {current ? <div className="tb-receipt-card">
       {/* Local object URL, so there is nothing for next/image to optimise. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {current.image ? <img src={current.image} alt="" /> : <span className="tb-receipt-icon" aria-hidden="true">▤</span>}
+      {current.image ? <img src={current.image} alt="" /> : <span className="tb-receipt-icon"><Icon name="receipt" /></span>}
       <span className="tb-receipt-text"><strong>{current.name}</strong><small>{current.detail}</small></span>
       {picker('Replace', 'tb-receipt-replace')}
       <button
@@ -59,8 +60,8 @@ export default function ReceiptField({ file, saved, removed, onPick, onClear, on
         aria-label={`Remove ${current.name}`}
         title="Remove"
         onClick={() => { setProblem(''); if (file) onClear(); else onRemoveSaved(true); }}
-      >×</button>
-    </div> : picker('＋ Add photo or PDF', 'tb-receipt-add')}
+      ><Icon name="close" size={20} /></button>
+    </div> : picker('Add photo or PDF', 'tb-receipt-add')}
     {removed && !file && <small className="tb-receipt-note">
       Removed when you save. <button type="button" onClick={() => onRemoveSaved(false)}>Undo</button>
     </small>}

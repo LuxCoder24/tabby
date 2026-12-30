@@ -12,7 +12,9 @@ await sql.exec(`
     id text primary key, name text, public boolean, file_size_limit int, allowed_mime_types text[]
   );
 `);
-await sql.exec(await readFile('supabase/migrations/20261223000100_tabby.sql', 'utf8'));
+for (const name of ['20261223000100_tabby', '20261223212756_tabby_worker_scoped_database_permissions', '20261230190000_tabby_coat_colors']) {
+ await sql.exec(await readFile(`supabase/migrations/${name}.sql`, 'utf8'));
+}
 class Statement {
  constructor(query, params=[]) { this.query=query; this.params=params; }
  bind(...params){return new Statement(this.query,params)}
@@ -101,5 +103,22 @@ r=await patch(req(edit),at);assert.equal(r.status,200);assert.equal((await find(
 globalThis.testUser=user(sam);r=await patch(req({...edit,removeReceipt:true}),at);assert.equal(r.status,403);assert.equal(files.size,1);
 globalThis.testUser=user(n);r=await patch(req({...edit,removeReceipt:true}),at);assert.equal(r.status,200);assert.equal((await find()).receipt_name,null);assert.equal(files.size,0);
 console.log('Receipt upload, access, removal and deletion checks passed.');
+
+// Friends see a chosen coat. The route changes only the signed-in person's colors.
+const coat=await load('app/api/coat/route.ts');const friendsRoute=await load('app/api/friends/route.ts');
+globalThis.testUser=user(sam);r=await coat.PUT(req({face:'silver',ears:'midnight',email:n}));assert.equal(r.status,200);
+r=await coat.PUT(req({face:'#fff',ears:'midnight'}));assert.equal(r.status,400);
+r=await coat.PUT(req({face:'toString',ears:'midnight'}));assert.equal(r.status,400);
+globalThis.testUser=user(n);r=await friendsRoute.GET();const seen=(await r.json()).friends;
+assert.deepEqual(seen.find(f=>f.email===sam).coat,{face:'silver',ears:'midnight'});assert.ok(seen.find(f=>f.email===alex).coat.face);
+assert.equal((await sql.query('SELECT count(*)::int AS n FROM ot_users WHERE tabby_face IS NOT NULL')).rows[0].n,1);
+globalThis.testUser=user(outsider);r=await coat.PUT(req({face:'silver',ears:'midnight'}));assert.equal(r.status,403);
+// The Worker's database login can change the colors and nothing else about a person.
+await sql.exec('SET ROLE tabby_app');
+assert.equal((await sql.query("UPDATE ot_users SET tabby_face='cream' WHERE email=$1",[sam])).affectedRows,1);
+await assert.rejects(sql.query("UPDATE ot_users SET name='x' WHERE email=$1",[sam]),/permission denied/);
+await assert.rejects(sql.query('DELETE FROM ot_users'),/permission denied/);
+await sql.exec('RESET ROLE');
+console.log('Tabby colors, their visibility and column permissions passed.');
 
 await sql.close();
