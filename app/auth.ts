@@ -24,7 +24,7 @@ export function isLegacyUser(user: TabbyUser): boolean {
 export async function requireTabbyUser(returnTo: string): Promise<TabbyUser> {
   const user = await getTabbyUser();
   if (user) return user;
-  redirect('/login?next=' + encodeURIComponent(safeReturnPath(returnTo)));
+  redirect('/welcome?next=' + encodeURIComponent(safeReturnPath(returnTo)));
 }
 
 export function safeReturnPath(path: string): string {

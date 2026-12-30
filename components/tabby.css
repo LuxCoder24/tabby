@@ -202,6 +202,32 @@ body { background: var(--tb-bg) !important; color: var(--tb-ink) !important; }
 .tb-authcard form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .tb-authcard form .tb-more { justify-content: center; }
 
+a.tb-primary { color: var(--tb-ink); text-decoration: none; }
+.tb-points { display: grid; gap: 14px; margin: 20px 0; padding: 0; list-style: none; }
+.tb-points li { display: flex; align-items: center; gap: 12px; }
+.tb-points strong, .tb-points small { display: block; }
+.tb-points strong { font-weight: 600; }
+.tb-points small { color: var(--tb-muted); font-size: 14px; }
+.tb-authcard > .tb-friendly { padding: 12px 14px; border-radius: 14px; background: var(--tb-soft); color: var(--tb-ink); font-size: 15px; text-align: left; }
+.tb-authcard > .tb-invite-only { margin: 14px 0 0; font-size: 14px; }
+.tb-auth .tb-fineprint, .tb .tb-fineprint { margin: 12px 0 0; color: var(--tb-muted); font-size: 14px; text-align: center; }
+.tb-fineprint a, .tb-legal footer a { color: var(--tb-link); font-weight: 600; }
+.tb-fineprint.links { display: flex; justify-content: center; gap: 18px; }
+
+/* Terms and privacy */
+.tb-legal { max-width: 680px; margin: 0 auto; padding: 20px 20px 48px; }
+.tb-legal .tb-logo { width: fit-content; min-height: 44px; color: inherit; text-decoration: none; }
+.tb-legal article { margin-top: 24px; line-height: 1.55; }
+.tb-legal h1 { font-size: 36px; }
+.tb-legal h2 { margin: 30px 0 6px; }
+.tb-legal p, .tb-legal ul { margin: 0 0 12px; }
+.tb-legal ul { padding-left: 20px; list-style: disc; }
+.tb-legal li { margin-bottom: 7px; }
+.tb-legal .tb-legal-date { margin: 6px 0 18px; color: var(--tb-muted); font-size: 14px; }
+.tb-legal .tb-legal-summary { padding: 16px 18px; border-radius: 20px; background: var(--tb-soft); font-size: 18px; font-weight: 500; }
+.tb-legal footer { display: flex; justify-content: flex-start; color: inherit; font-size: 16px; flex-wrap: wrap; gap: 4px 20px; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--tb-border); }
+.tb-legal footer a { display: flex; align-items: center; min-height: 44px; }
+
 @media (min-width: 601px) {
   .tb-auth { justify-content: center; }
   .tb-authcard { margin: 200px 0 32px; border-radius: 32px; }

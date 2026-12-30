@@ -32,6 +32,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{n
         <input type="hidden" name="next" value={next}/>
         <button className="tb-secondary" name="action" value="oauth">Continue with {env.TABBY_SIGN_IN_PROVIDER === 'github' ? 'GitHub' : 'Google'}</button>
       </form> : null}
+      <p className="tb-fineprint">By continuing, you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy policy</a>.</p>
     </div>
   </main>;
 }
