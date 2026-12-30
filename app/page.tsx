@@ -1,5 +1,5 @@
 import { requireTabbyUser, isLegacyUser } from './auth';
-import { authorize, coatOf, emailOf, friends } from '../lib/shared';
+import { authorize, profileOf, emailOf, friends } from '../lib/shared';
 import { listEntries } from '../lib/ledger';
 import SharedApp from '../components/shared-app';
 import { legacyAccounts } from '../lib/legacy-accounts';
@@ -14,6 +14,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{invite?
   const allowed = await authorize(user);
   const legacy = isLegacyUser(user);
   const email = emailOf(user);
-  const [initialFriends, coat] = await Promise.all([allowed ? friends(email) : [], allowed ? coatOf(email) : coatFor(email)]);
-  return <SharedApp me={email} initialCoat={coat} name={user.fullName || user.email.split('@')[0]} allowed={allowed} invite={params.invite || ''} initialFriends={initialFriends} legacyAccounts={legacy ? legacyAccounts() : null} legacyEntries={legacy ? await listEntries() : null} />;
+  const [initialFriends, profile] = await Promise.all([allowed ? friends(email) : [], allowed ? profileOf(email) : {name:undefined,coat:coatFor(email)}]);
+  return <SharedApp me={email} initialCoat={profile.coat} name={profile.name || user.fullName || user.email.split('@')[0]} allowed={allowed} invite={params.invite || ''} initialFriends={initialFriends} legacyAccounts={legacy ? legacyAccounts() : null} legacyEntries={legacy ? await listEntries() : null} />;
 }

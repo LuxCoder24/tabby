@@ -54,8 +54,8 @@ body { background: var(--tb-bg) !important; color: var(--tb-ink) !important; }
 
 /* Home */
 .tb-home { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); gap: 36px 64px; }
-.tb-intro { height: 99px; }
-.tb-intro h1 { font-size: 42px; letter-spacing: -1px; }
+.tb-intro { height: 99px; padding-right: 224px; }
+.tb-intro h1 { font-size: 42px; letter-spacing: -1px; overflow-wrap: anywhere; }
 .tb-summary { position: relative; padding: 30px 34px 28px; border-radius: 28px; background: var(--tb-orange); }
 .tb-fur { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; fill: var(--tb-stripe); }
 .tb-summary-main, .tb-summary-bottom { position: relative; }
