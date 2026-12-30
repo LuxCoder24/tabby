@@ -17,9 +17,9 @@ export async function authorize(user: TabbyUser) {
 type PersonRow = {email:string;name:string;tabby_face:string|null;tabby_ears:string|null};
 export type Friend = {email:string;name:string;coat:Coat};
 const withCoat = (row: PersonRow): Friend => ({email:row.email,name:row.name,coat:coatFor(row.email,row.tabby_face,row.tabby_ears)});
-export async function coatOf(email: string) {
-  const row = await db().prepare('SELECT tabby_face,tabby_ears FROM ot_users WHERE email=?').bind(email).first<PersonRow>();
-  return coatFor(email,row?.tabby_face,row?.tabby_ears);
+export async function profileOf(email: string) {
+  const row = await db().prepare('SELECT name,tabby_face,tabby_ears FROM ot_users WHERE email=?').bind(email).first<PersonRow>();
+  return {name:row?.name,coat:coatFor(email,row?.tabby_face,row?.tabby_ears)};
 }
 export async function friends(email: string): Promise<Friend[]> {
   const rows = await db().prepare('SELECT u.email,u.name,u.tabby_face,u.tabby_ears FROM ot_users u JOIN ot_friends f ON (f.a = ? AND f.b = u.email) OR (f.b = ? AND f.a = u.email) ORDER BY u.name').bind(email,email).all<PersonRow>();
@@ -31,7 +31,7 @@ export async function friends(email: string): Promise<Friend[]> {
     const other = email === accounts.nathan
       ? {email:accounts.josh,name:'Josh'}
       : {email:accounts.nathan,name:'Nathan'};
-    if (!all.some(p => p.email === other.email)) all.unshift({...other,coat:await coatOf(other.email)});
+    if (!all.some(p => p.email === other.email)) all.unshift({...other,coat:(await profileOf(other.email)).coat});
   }
   return all;
 }
