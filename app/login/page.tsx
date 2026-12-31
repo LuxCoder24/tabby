@@ -11,7 +11,7 @@ const messages: Record<string, string> = {
   unconfirmed: 'Your email isn’t confirmed yet. Open the link in the email we sent you (check spam too), then sign in.',
   wait: 'We can’t send another confirmation email just yet. Check your inbox and spam, or try again later.',
   'sign-up': 'We couldn’t create that account. Check your email, try a longer password, or try again later.',
-  callback: 'This sign-in link didn’t work. Try signing in again.',
+  callback: 'This link couldn’t sign you in here. If you were confirming your email, that may already be done, so try signing in.',
 };
 
 export default async function Login({ searchParams }: { searchParams: Promise<{next?:string; status?:string}> }) {
