@@ -15,7 +15,7 @@ const points = [
 export default async function Welcome({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeReturnPath((await searchParams).next ?? '/');
   const invited = next.includes('invite=');
-  const login = '/login?next=' + encodeURIComponent(next);
+  const login = (view: string) => `/login?view=${view}&next=${encodeURIComponent(next)}`;
   return <main className="tb-auth">
     <div className="tb-authcard">
       <TabbyPeek className="tb-auth-cat" coat={brandCoat} mood="happy" />
@@ -27,7 +27,8 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
         <span><strong>{point.title}</strong><small>{point.text}</small></span>
       </li>)}</ul>
       <p className="tb-friendly">Tabby is just between friends, like a message. It isn’t a legal record, and it doesn’t move money.</p>
-      <a className="tb-primary" href={login}>Sign in or sign up</a>
+      <a className="tb-primary" href={login('create')}>Create an account</a>
+      <p className="tb-switch">Already have an account? <a href={login('sign-in')}>Sign in</a></p>
       {!invited && <p className="tb-invite-only">New here? You’ll need a code or link from a friend.</p>}
       <p className="tb-fineprint links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></p>
     </div>
