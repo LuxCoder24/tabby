@@ -219,6 +219,11 @@ a.tb-primary { color: var(--tb-ink); text-decoration: none; }
 .tb-authcard > .tb-invite-only { margin: 14px 0 0; font-size: 14px; }
 .tb-auth .tb-fineprint, .tb .tb-fineprint { margin: 12px 0 0; color: var(--tb-muted); font-size: 14px; text-align: center; }
 .tb-fineprint a, .tb-legal footer a { color: var(--tb-link); font-weight: 600; }
+.tb-steps { display: grid; gap: 12px; margin: 16px 0 20px; padding: 0; list-style: none; counter-reset: step; }
+.tb-steps li { display: flex; gap: 12px; counter-increment: step; overflow-wrap: anywhere; }
+.tb-steps li::before { content: counter(step); display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--tb-orange); font-weight: 700; }
+.tb-authcard > .tb-switch { margin: 6px 0 0; }
+.tb-switch a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tb-link); font-weight: 700; }
 .tb-fineprint.links { display: flex; justify-content: center; gap: 18px; }
 
 /* Terms and privacy */
