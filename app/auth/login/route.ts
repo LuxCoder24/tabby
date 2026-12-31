@@ -28,10 +28,11 @@ export async function POST(request: Request) {
   if (!email || !password || email.length > 320 || password.length > 300) return returnToLogin('invalid');
   if (action === 'sign-up') {
     const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: callback.href } });
-    if (error) return returnToLogin('invalid');
+    if (error) return returnToLogin(error.code === 'over_email_send_rate_limit' ? 'wait' : 'sign-up');
     return data.session ? Response.redirect(new URL(next, origin), 303) : returnToLogin('confirmation');
   }
   if (action !== 'sign-in') return returnToLogin('invalid');
   const { error } = await client.auth.signInWithPassword({ email, password });
-  return error ? returnToLogin('invalid') : Response.redirect(new URL(next, origin), 303);
+  if (error) return returnToLogin(error.code === 'email_not_confirmed' ? 'unconfirmed' : 'invalid');
+  return Response.redirect(new URL(next, origin), 303);
 }
