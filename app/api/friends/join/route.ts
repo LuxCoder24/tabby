@@ -14,20 +14,24 @@ export async function POST(request:Request) {
    WITH claimed AS (
      UPDATE ot_invites SET used_by=?
      WHERE token=? AND used_by IS NULL AND created_at >= ? AND owner <> ?
-     RETURNING owner
+       -- A claim link must not replace the tabs of someone already on Tabby.
+       AND (claims IS NULL OR claims = ? OR NOT EXISTS (SELECT 1 FROM ot_users WHERE email=?))
+     RETURNING owner, COALESCE(claims, ?) AS person
    ), registered AS (
      INSERT INTO ot_users (email,name)
-     SELECT ?,? FROM claimed ON CONFLICT DO NOTHING
+     SELECT person,? FROM claimed ON CONFLICT DO NOTHING
      RETURNING email
    ), linked AS (
      INSERT INTO ot_friends (a,b)
-     SELECT least(owner,?),greatest(owner,?) FROM claimed ON CONFLICT DO NOTHING
+     SELECT least(owner,person),greatest(owner,person) FROM claimed ON CONFLICT DO NOTHING
      RETURNING a
    )
    SELECT owner, (SELECT name FROM ot_users WHERE ot_users.email=claimed.owner) AS friend FROM claimed
- `).bind(email,token,Date.now()-7*86400000,email,email,name,email,email).first<{friend:string|null}>();
+ `).bind(email,token,Date.now()-7*86400000,email,email,email,email,name).first<{friend:string|null}>();
  if (!used) {
    const own = await db().prepare('SELECT token FROM ot_invites WHERE token=? AND owner=?').bind(token,email).first();
+   const claim = await db().prepare('SELECT token FROM ot_invites WHERE token=? AND claims IS NOT NULL AND used_by IS NULL AND created_at >= ?').bind(token,Date.now()-7*86400000).first();
+   if (claim && !own) return NextResponse.json({error:'This link is for someone new to Tabby, and this account is already in use. Switch account to use it.'},{status:400});
    return NextResponse.json({error:own ? 'That’s your own code. Send it to a friend instead.' : 'That code isn’t right, or it was already used or has expired. Ask your friend for a new one.'},{status:400});
  }
  return NextResponse.json({ok:true,friend:used.friend});
