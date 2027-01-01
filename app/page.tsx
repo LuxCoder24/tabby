@@ -3,6 +3,7 @@ import { authorize, profileOf, emailOf, friends } from '../lib/shared';
 import { listEntries } from '../lib/ledger';
 import SharedApp from '../components/shared-app';
 import { legacyAccounts } from '../lib/legacy-accounts';
+import { claimLinkName } from '../lib/claims';
 import { coatFor } from '../lib/coats';
 import { invitePath } from '../lib/site-url';
 
@@ -14,6 +15,6 @@ export default async function Home({searchParams}:{searchParams:Promise<{invite?
   const allowed = await authorize(user);
   const legacy = isLegacyUser(user);
   const email = emailOf(user);
-  const [initialFriends, profile] = await Promise.all([allowed ? friends(email) : [], allowed ? profileOf(email) : {name:undefined,coat:coatFor(email)}]);
-  return <SharedApp me={email} initialCoat={profile.coat} name={profile.name || user.fullName || user.email.split('@')[0]} allowed={allowed} invite={params.invite || ''} initialFriends={initialFriends} legacyAccounts={legacy ? legacyAccounts() : null} legacyEntries={legacy ? await listEntries() : null} />;
+  const [initialFriends, profile, inviteFor] = await Promise.all([allowed ? friends(email) : [], allowed ? profileOf(email) : {name:undefined,coat:coatFor(email)}, params.invite ? claimLinkName(params.invite) : null]);
+  return <SharedApp me={email} initialCoat={profile.coat} name={profile.name || user.fullName || user.email.split('@')[0]} allowed={allowed} invite={params.invite || ''} inviteFor={inviteFor} initialFriends={initialFriends} legacyAccounts={legacy ? legacyAccounts() : null} legacyEntries={legacy ? await listEntries() : null} />;
 }

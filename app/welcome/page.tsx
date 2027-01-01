@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { safeReturnPath } from '../auth';
+import { claimLinkNameIn } from '../../lib/claims';
 import Icon from '../../components/icon';
 import { TabbyPeek, brandCoat } from '../../components/tabby-cat';
 import '../../components/tabby.css';
@@ -15,13 +16,14 @@ const points = [
 export default async function Welcome({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeReturnPath((await searchParams).next ?? '/');
   const invited = next.includes('invite=');
+  const person = await claimLinkNameIn(next);
   const login = (view: string) => `/login?view=${view}&next=${encodeURIComponent(next)}`;
   return <main className="tb-auth">
     <div className="tb-authcard">
       <TabbyPeek className="tb-auth-cat" coat={brandCoat} mood="happy" />
       <div className="tb-logo">tabby</div>
-      <h1>{invited ? 'A friend invited you!' : 'Split costs, stay friends.'}</h1>
-      <p>{invited ? 'Sign in or create an account to join them.' : 'Keep track of shared expenses together.'}</p>
+      <h1>{person ? `This link is for ${person}` : invited ? 'A friend invited you!' : 'Split costs, stay friends.'}</h1>
+      <p>{person ? `Hey ${person}! Sign in or create an account to join your friend. Any email works.` : invited ? 'Sign in or create an account to join them.' : 'Keep track of shared expenses together.'}</p>
       <ul className="tb-points">{points.map(point => <li key={point.title}>
         <span className="tb-txicon"><Icon name={point.icon} /></span>
         <span><strong>{point.title}</strong><small>{point.text}</small></span>
@@ -29,6 +31,7 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
       <p className="tb-friendly">Tabby is just between friends, like a message. It isn’t a legal record, and it doesn’t move money.</p>
       <a className="tb-primary" href={login('create')}>Create an account</a>
       <p className="tb-switch">Already have an account? <a href={login('sign-in')}>Sign in</a></p>
+      {person && <a className="tb-secondary tb-not-me" href="/welcome">Not {person}?</a>}
       {!invited && <p className="tb-invite-only">New here? You’ll need a code or link from a friend.</p>}
       <p className="tb-fineprint links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></p>
     </div>
