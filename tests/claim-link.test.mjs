@@ -43,6 +43,7 @@ async function load(path) {
   return import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 }
 const [join, invite, shared, friends] = await Promise.all(['friends/join', 'friends/invite', 'shared', 'friends'].map(p => load(`app/api/${p}/route.ts`)));
+const { claimLinkName, claimLinkNameIn } = await load('lib/claims.ts');
 const post = body => new Request('https://example.test/', { method: 'POST', body: JSON.stringify(body) });
 const as = email => { globalThis.login = email; };
 const joinAs = (email, token, name) => { as(email); return join.POST(post({ token, name })); };
@@ -63,6 +64,8 @@ assert.equal((await joinAs(ted, normal, 'Ted')).status, 200);
 const link = 'a'.repeat(32), stale = 'b'.repeat(32);
 await claimLink(link); await claimLink(stale, 8 * 86400000);
 
+assert.equal(await claimLinkNameIn('/?invite=' + link), 'Josh'); // opening the page names Josh and uses nothing up
+assert.deepEqual([await claimLinkName(stale), await claimLinkName(normal), await claimLinkName('nope'), await claimLinkNameIn('/')], [null, null, null, null]);
 assert.equal((await joinAs(newJosh, stale, 'Josh')).status, 400); // expired
 const refused = await joinAs(ted, link, 'Ted'); // an existing person keeps their own tabs
 assert.equal(refused.status, 400); assert.match((await refused.json()).error, /already in use/);
@@ -79,6 +82,7 @@ for (const key of ['receipts/old/a.png', 'shared/recent/a.png']) {
   assert.equal(await readable(ted, key), false);
   assert.equal(await readable('stranger@example.test', key), false);
 }
+assert.equal(await claimLinkName(link), null); // no longer names anyone
 assert.equal((await joinAs('thief@example.test', link, 'Thief')).status, 400); // one use
 assert.equal((await view('thief@example.test')).status, 403);
 assert.equal((await view(ted)).legacy, null);

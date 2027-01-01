@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import type { Metadata } from 'next';
 import { safeReturnPath } from '../auth';
+import { claimLinkNameIn } from '../../lib/claims';
 import { signInEmail } from '../../lib/sign-in-email';
 import { TabbyPeek, brandCoat } from '../../components/tabby-cat';
 import '../../components/tabby.css';
@@ -23,7 +24,7 @@ const errors: Record<string, string> = {
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; view?: string; status?: string }> }) {
   const params = await searchParams;
   const next = safeReturnPath(params.next ?? '/');
-  const email = await signInEmail();
+  const [email, person] = await Promise.all([signInEmail(), claimLinkNameIn(next)]);
   const view = params.view === 'create' || params.view === 'check-email' ? params.view : 'sign-in';
   const status = params.status ?? '';
   const error = Object.hasOwn(errors, status) ? errors[status] : null;
@@ -55,6 +56,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       </> : <>
         <h1>{creating ? 'Create your account' : confirmed ? 'Email confirmed!' : 'Sign in to Tabby'}</h1>
         <p>{creating ? 'We’ll email you a link to confirm your address. Then you’re in.' : confirmed ? 'You’re all set. Sign in to get started.' : 'Used Tabby before? Use the same email to see your expenses.'}</p>
+        {person && <p className="tb-friendly">This link is for {person}. <a href={`/login?view=${view}`}>Not {person}?</a></p>}
         {error && <p className="tb-error" role="alert">{error}</p>}
         <form method="post" action="/auth/login">
           <input type="hidden" name="next" value={next}/>

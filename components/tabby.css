@@ -222,6 +222,8 @@ a.tb-primary { color: var(--tb-ink); text-decoration: none; }
 .tb-steps { display: grid; gap: 12px; margin: 16px 0 20px; padding: 0; list-style: none; counter-reset: step; }
 .tb-steps li { display: flex; gap: 12px; counter-increment: step; overflow-wrap: anywhere; }
 .tb-steps li::before { content: counter(step); display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--tb-orange); font-weight: 700; }
+.tb-auth .tb-not-me { width: 100%; margin-top: 6px; color: var(--tb-ink); text-decoration: none; }
+.tb-friendly a { color: var(--tb-link); font-weight: 700; white-space: nowrap; }
 .tb-authcard > .tb-switch { margin: 6px 0 0; }
 .tb-switch a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tb-link); font-weight: 700; }
 .tb-fineprint.links { display: flex; justify-content: center; gap: 18px; }
