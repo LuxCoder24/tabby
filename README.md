@@ -21,6 +21,10 @@ Set these Cloudflare Worker variables and secrets before deployment.
 | `TABBY_LEGACY_JOSH` | Verified email for the second existing ledger owner |
 | `TABBY_SIGN_IN_PROVIDER` | Optional Supabase OAuth provider, `google` or `github` |
 
+### Claim links
+
+A claim link lets an existing person join with any email and keep their history. Add a row to `ot_invites` as the database owner, with a long random `token`, the inviter as `owner`, and `claims` set to the email the history is stored under. Send `TABBY_ORIGIN/?invite=<token>`. Like any invite it works once, for seven days. Whoever accepts it first gets that history, so send it privately. To undo a claim, clear `claims` on the row.
+
 ### Database connection
 
 Supabase signs its database certificate with its own private CA, which a Worker's direct TLS socket rejects. Production therefore connects through a Hyperdrive configuration:

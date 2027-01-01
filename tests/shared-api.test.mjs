@@ -15,6 +15,8 @@ await sql.exec(`
 for (const name of ['20261223000100_tabby', '20261223212756_tabby_worker_scoped_database_permissions', '20261230185433_tabby_coat_colors']) {
  await sql.exec(await readFile(`supabase/migrations/${name}.sql`, 'utf8'));
 }
+// The full claim link migration needs Supabase Auth and Storage; claim-link.test.mjs runs it.
+await sql.exec('alter table public.ot_invites add column claims text');
 class Statement {
  constructor(query, params=[]) { this.query=query; this.params=params; }
  bind(...params){return new Statement(this.query,params)}
