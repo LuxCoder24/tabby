@@ -43,7 +43,7 @@ async function load(path) {
   return import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 }
 const [join, invite, shared, friends] = await Promise.all(['friends/join', 'friends/invite', 'shared', 'friends'].map(p => load(`app/api/${p}/route.ts`)));
-const { claimLinkName, claimLinkNameIn } = await load('lib/claims.ts');
+const { inviteState, inviteStateIn } = await load('lib/claims.ts');
 const post = body => new Request('https://example.test/', { method: 'POST', body: JSON.stringify(body) });
 const as = email => { globalThis.login = email; };
 const joinAs = (email, token, name) => { as(email); return join.POST(post({ token, name })); };
@@ -64,8 +64,21 @@ assert.equal((await joinAs(ted, normal, 'Ted')).status, 200);
 const link = 'a'.repeat(32), stale = 'b'.repeat(32);
 await claimLink(link); await claimLink(stale, 8 * 86400000);
 
-assert.equal(await claimLinkNameIn('/?invite=' + link), 'Josh'); // opening the page names Josh and uses nothing up
-assert.deepEqual([await claimLinkName(stale), await claimLinkName(normal), await claimLinkName('nope'), await claimLinkNameIn('/')], [null, null, null, null]);
+assert.deepEqual(await inviteStateIn('/?invite=' + link), { problem: null, person: 'Josh', usedBy: null }); // opening the page names Josh and uses nothing up
+assert.match((await inviteState(stale)).problem, /expired/);
+assert.deepEqual(await inviteState(normal), { problem: 'This link has already been used', person: null, usedBy: ted });
+assert.match((await inviteState('nope')).problem, /doesn’t work/);
+assert.equal(await inviteStateIn('/'), null);
+// An ordinary link, its code, or a forwarded copy never connects a second person.
+const friendRows = async () => (await sql.query('select * from ot_friends order by a,b')).rows;
+const friendsBefore = await friendRows();
+for (const copy of [normal, normal.slice(0, 4) + '-' + normal.slice(4).toLowerCase()]) assert.equal((await joinAs('forwarded@example.test', copy, 'Stranger')).status, 400);
+assert.deepEqual(await friendRows(), friendsBefore);
+assert.equal((await view('forwarded@example.test')).status, 403);
+as(nathan); const second = (await (await invite.POST(post({}))).json()).token;
+assert.deepEqual(await inviteState(second), { problem: null, person: null, usedBy: null });
+const joined = [(await joinAs('r1@example.test', second, 'One')).status, (await joinAs('r2@example.test', second, 'Two')).status];
+assert.deepEqual(joined, [200, 400]);
 assert.equal((await joinAs(newJosh, stale, 'Josh')).status, 400); // expired
 const refused = await joinAs(ted, link, 'Ted'); // an existing person keeps their own tabs
 assert.equal(refused.status, 400); assert.match((await refused.json()).error, /already in use/);
@@ -82,13 +95,13 @@ for (const key of ['receipts/old/a.png', 'shared/recent/a.png']) {
   assert.equal(await readable(ted, key), false);
   assert.equal(await readable('stranger@example.test', key), false);
 }
-assert.equal(await claimLinkName(link), null); // no longer names anyone
+assert.deepEqual(await inviteState(link), { problem: 'This link has already been used', person: null, usedBy: oldJosh });
 assert.equal((await joinAs('thief@example.test', link, 'Thief')).status, 400); // one use
 assert.equal((await view('thief@example.test')).status, 403);
 assert.equal((await view(ted)).legacy, null);
 
 as(nathan);
-assert.deepEqual((await (await friends.GET()).json()).friends.map(f => f.name).sort(), ['Josh', 'Ted']); // one Josh, not two
+assert.deepEqual((await (await friends.GET()).json()).friends.map(f => f.name).sort(), ['Josh', 'One', 'Ted']); // one Josh, not two
 as(newJosh);
 assert.equal((await shared.POST(post({ kind: 'expense', description: 'New', cents: 100, payer: oldJosh, participants: [oldJosh, nathan], date: '2027-01-01' }))).status, 201);
 assert.equal((await view(nathan)).transactions.length, 2);

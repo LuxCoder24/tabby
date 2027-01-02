@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { safeReturnPath } from '../auth';
-import { claimLinkNameIn } from '../../lib/claims';
+import { inviteStateIn } from '../../lib/claims';
 import Icon from '../../components/icon';
 import { TabbyPeek, brandCoat } from '../../components/tabby-cat';
 import '../../components/tabby.css';
@@ -15,8 +15,19 @@ const points = [
 
 export default async function Welcome({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeReturnPath((await searchParams).next ?? '/');
-  const invited = next.includes('invite=');
-  const person = await claimLinkNameIn(next);
+  const invite = await inviteStateIn(next);
+  if (invite?.problem) return <main className="tb-auth">
+    <div className="tb-authcard">
+      <TabbyPeek className="tb-auth-cat" coat={brandCoat} mood="content" />
+      <div className="tb-logo">tabby</div>
+      <h1>{invite.problem}</h1>
+      <p>Each link works for one friend, for seven days. If you already joined, sign in. If not, ask your friend for a new link.</p>
+      <a className="tb-primary" href="/login?view=sign-in">Sign in</a>
+      <p className="tb-fineprint links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></p>
+    </div>
+  </main>;
+  const invited = !!invite;
+  const person = invite?.person;
   const login = (view: string) => `/login?view=${view}&next=${encodeURIComponent(next)}`;
   return <main className="tb-auth">
     <div className="tb-authcard">

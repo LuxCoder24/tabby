@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import type { Metadata } from 'next';
 import { safeReturnPath } from '../auth';
-import { claimLinkNameIn } from '../../lib/claims';
+import { inviteStateIn } from '../../lib/claims';
 import { signInEmail } from '../../lib/sign-in-email';
 import { TabbyPeek, brandCoat } from '../../components/tabby-cat';
 import '../../components/tabby.css';
@@ -23,8 +23,11 @@ const errors: Record<string, string> = {
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; view?: string; status?: string }> }) {
   const params = await searchParams;
-  const next = safeReturnPath(params.next ?? '/');
-  const [email, person] = await Promise.all([signInEmail(), claimLinkNameIn(next)]);
+  const requested = safeReturnPath(params.next ?? '/');
+  const [email, invite] = await Promise.all([signInEmail(), inviteStateIn(requested)]);
+  // A link that no longer works shouldn't get in the way of signing in.
+  const next = invite?.problem ? '/' : requested;
+  const person = invite?.person;
   const view = params.view === 'create' || params.view === 'check-email' ? params.view : 'sign-in';
   const status = params.status ?? '';
   const error = Object.hasOwn(errors, status) ? errors[status] : null;
